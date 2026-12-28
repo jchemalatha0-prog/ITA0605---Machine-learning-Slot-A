@@ -1,0 +1,146 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyOAdyHVKlfhGSFflHn2W7Bq",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/jchemalatha0-prog/ITA0605---Machine-learning-Slot-A/blob/main/ML-LAB%20EXP%203\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "g0tI6MSdyTdm",
+        "outputId": "c27dc33f-107d-4725-8ae1-e91278bfd452"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Decision Tree:\n",
+            "|--- Outlook_Overcast <= 0.50\n",
+            "|   |--- Humidity_Normal <= 0.50\n",
+            "|   |   |--- Outlook_Rain <= 0.50\n",
+            "|   |   |   |--- class: No\n",
+            "|   |   |--- Outlook_Rain >  0.50\n",
+            "|   |   |   |--- Wind_Strong <= 0.50\n",
+            "|   |   |   |   |--- class: Yes\n",
+            "|   |   |   |--- Wind_Strong >  0.50\n",
+            "|   |   |   |   |--- class: No\n",
+            "|   |--- Humidity_Normal >  0.50\n",
+            "|   |   |--- Wind_Weak <= 0.50\n",
+            "|   |   |   |--- Temperature_Cool <= 0.50\n",
+            "|   |   |   |   |--- class: Yes\n",
+            "|   |   |   |--- Temperature_Cool >  0.50\n",
+            "|   |   |   |   |--- class: No\n",
+            "|   |   |--- Wind_Weak >  0.50\n",
+            "|   |   |   |--- class: Yes\n",
+            "|--- Outlook_Overcast >  0.50\n",
+            "|   |--- class: Yes\n",
+            "\n",
+            "\n",
+            "New Sample:\n",
+            "  Outlook Temperature Humidity    Wind\n",
+            "0   Sunny        Cool     High  Strong\n",
+            "\n",
+            "Predicted Class: No\n"
+          ]
+        }
+      ],
+      "source": [
+        "\n",
+        "import pandas as pd\n",
+        "from sklearn.tree import DecisionTreeClassifier, export_text\n",
+        "\n",
+        "# Create dataset\n",
+        "data = {\n",
+        "    'Outlook': ['Sunny', 'Sunny', 'Overcast', 'Rain',\n",
+        "                'Rain', 'Rain', 'Overcast', 'Sunny',\n",
+        "                'Sunny', 'Rain', 'Sunny', 'Overcast',\n",
+        "                'Overcast', 'Rain'],\n",
+        "    'Temperature': ['Hot', 'Hot', 'Hot', 'Mild',\n",
+        "                    'Cool', 'Cool', 'Cool', 'Mild',\n",
+        "                    'Cool', 'Mild', 'Mild', 'Mild',\n",
+        "                    'Hot', 'Mild'],\n",
+        "    'Humidity': ['High', 'High', 'High', 'High',\n",
+        "                 'Normal', 'Normal', 'Normal', 'High',\n",
+        "                 'Normal', 'Normal', 'Normal', 'High',\n",
+        "                 'Normal', 'High'],\n",
+        "    'Wind': ['Weak', 'Strong', 'Weak', 'Weak',\n",
+        "             'Weak', 'Strong', 'Strong', 'Weak',\n",
+        "             'Weak', 'Weak', 'Strong', 'Strong',\n",
+        "             'Weak', 'Strong'],\n",
+        "    'Play': ['No', 'No', 'Yes', 'Yes',\n",
+        "             'Yes', 'No', 'Yes', 'No',\n",
+        "             'Yes', 'Yes', 'Yes', 'Yes',\n",
+        "             'Yes', 'No']\n",
+        "}\n",
+        "\n",
+        "df = pd.DataFrame(data)\n",
+        "\n",
+        "# Separate features and target\n",
+        "X = df.drop('Play', axis=1)\n",
+        "y = df['Play']\n",
+        "\n",
+        "# Convert categorical data into numerical data\n",
+        "X_encoded = pd.get_dummies(X)\n",
+        "\n",
+        "# Build ID3 decision tree\n",
+        "model = DecisionTreeClassifier(\n",
+        "    criterion='entropy',\n",
+        "    random_state=0\n",
+        ")\n",
+        "\n",
+        "model.fit(X_encoded, y)\n",
+        "\n",
+        "# Display decision tree\n",
+        "print(\"Decision Tree:\")\n",
+        "print(export_text(model, feature_names=list(X_encoded.columns)))\n",
+        "\n",
+        "# Classify a new sample\n",
+        "new_sample = pd.DataFrame([{\n",
+        "    'Outlook': 'Sunny',\n",
+        "    'Temperature': 'Cool',\n",
+        "    'Humidity': 'High',\n",
+        "    'Wind': 'Strong'\n",
+        "}])\n",
+        "\n",
+        "new_encoded = pd.get_dummies(new_sample)\n",
+        "new_encoded = new_encoded.reindex(\n",
+        "    columns=X_encoded.columns, fill_value=0\n",
+        ")\n",
+        "\n",
+        "prediction = model.predict(new_encoded)\n",
+        "\n",
+        "print(\"\\nNew Sample:\")\n",
+        "print(new_sample)\n",
+        "\n",
+        "print(\"\\nPredicted Class:\", prediction[0])\n"
+      ]
+    }
+  ]
+}

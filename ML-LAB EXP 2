@@ -1,0 +1,152 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyOljWvY5BGSnUvXHtzAX+zP",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/jchemalatha0-prog/ITA0605---Machine-learning-Slot-A/blob/main/ML-LAB%20EXP%202\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "-J3K4bCGwAiP",
+        "outputId": "cd362c99-dcb0-44bc-c7fe-57ab4c631096"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Final Specific Boundary (S):\n",
+            "('Sunny', 'Warm', '?', 'Strong', '?', '?')\n",
+            "\n",
+            "Final General Boundary (G):\n",
+            "('?', 'Warm', '?', '?', '?', '?')\n",
+            "('Sunny', '?', '?', '?', '?', '?')\n"
+          ]
+        }
+      ],
+      "source": [
+        "\n",
+        "import pandas as pd\n",
+        "\n",
+        "# Create training data\n",
+        "data = {\n",
+        "    'Sky': ['Sunny', 'Sunny', 'Rainy', 'Sunny'],\n",
+        "    'AirTemp': ['Warm', 'Warm', 'Cold', 'Warm'],\n",
+        "    'Humidity': ['Normal', 'High', 'High', 'High'],\n",
+        "    'Wind': ['Strong', 'Strong', 'Strong', 'Strong'],\n",
+        "    'Water': ['Warm', 'Warm', 'Warm', 'Cool'],\n",
+        "    'Forecast': ['Same', 'Same', 'Change', 'Change'],\n",
+        "    'EnjoySport': ['Yes', 'Yes', 'No', 'Yes']\n",
+        "}\n",
+        "\n",
+        "df = pd.DataFrame(data)\n",
+        "df.to_csv('training_data.csv', index=False)\n",
+        "\n",
+        "# Read CSV file\n",
+        "data = pd.read_csv('training_data.csv')\n",
+        "\n",
+        "X = data.iloc[:, :-1].values\n",
+        "Y = data.iloc[:, -1].values\n",
+        "\n",
+        "n = len(X[0])\n",
+        "domains = [list(data[col].unique()) for col in data.columns[:-1]]\n",
+        "\n",
+        "# Initialize S and G boundaries\n",
+        "S = [tuple(['Ø'] * n)]\n",
+        "G = [tuple(['?'] * n)]\n",
+        "\n",
+        "def covers(h, x):\n",
+        "    return all(h[i] == '?' or h[i] == x[i]\n",
+        "               for i in range(n))\n",
+        "\n",
+        "def more_general(h1, h2):\n",
+        "    return all(a == '?' or a == b\n",
+        "               for a, b in zip(h1, h2))\n",
+        "\n",
+        "# Candidate-Elimination Algorithm\n",
+        "for x, label in zip(X, Y):\n",
+        "\n",
+        "    if label == 'Yes':\n",
+        "\n",
+        "        G = [g for g in G if covers(g, x)]\n",
+        "        new_S = []\n",
+        "\n",
+        "        for s in S:\n",
+        "            if covers(s, x):\n",
+        "                new_S.append(s)\n",
+        "            else:\n",
+        "                h = list(s)\n",
+        "\n",
+        "                for i in range(n):\n",
+        "                    if h[i] == 'Ø':\n",
+        "                        h[i] = x[i]\n",
+        "                    elif h[i] != x[i]:\n",
+        "                        h[i] = '?'\n",
+        "\n",
+        "                h = tuple(h)\n",
+        "\n",
+        "                if any(more_general(g, h) for g in G):\n",
+        "                    new_S.append(h)\n",
+        "\n",
+        "        S = list(set(new_S))\n",
+        "\n",
+        "    else:\n",
+        "\n",
+        "        S = [s for s in S if not covers(s, x)]\n",
+        "        new_G = []\n",
+        "\n",
+        "        for g in G:\n",
+        "            if not covers(g, x):\n",
+        "                new_G.append(g)\n",
+        "            else:\n",
+        "                for i in range(n):\n",
+        "                    if g[i] == '?':\n",
+        "                        for value in domains[i]:\n",
+        "                            if value != x[i]:\n",
+        "                                h = list(g)\n",
+        "                                h[i] = value\n",
+        "                                h = tuple(h)\n",
+        "\n",
+        "                                if any(more_general(h, s) for s in S):\n",
+        "                                    new_G.append(h)\n",
+        "\n",
+        "        G = list(set(new_G))\n",
+        "\n",
+        "# Display results\n",
+        "print(\"Final Specific Boundary (S):\")\n",
+        "for s in S:\n",
+        "    print(s)\n",
+        "\n",
+        "print(\"\\nFinal General Boundary (G):\")\n",
+        "for g in G:\n",
+        "    print(g)\n"
+      ]
+    }
+  ]
+}

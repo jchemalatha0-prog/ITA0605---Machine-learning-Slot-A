@@ -1,0 +1,93 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyPmohoGKkXd8zm3az5AZDNx",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/jchemalatha0-prog/ITA0605---Machine-learning-Slot-A/blob/main/ML%20-%20LAB%20EXP%205\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "QbKDbQG8LYuP",
+        "outputId": "dea7b6b8-c611-405e-f464-83809dae432f"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Test Data: [[5 6]\n",
+            " [7 7]]\n",
+            "Data [5 6] belongs to Class 0\n",
+            "Data [7 7] belongs to Class 1\n"
+          ]
+        }
+      ],
+      "source": [
+        "\n",
+        "import numpy as np\n",
+        "from sklearn.neighbors import KNeighborsClassifier\n",
+        "\n",
+        "# Training data\n",
+        "X = np.array([\n",
+        "    [2, 4],\n",
+        "    [4, 6],\n",
+        "    [4, 4],\n",
+        "    [6, 8],\n",
+        "    [8, 8],\n",
+        "    [8, 6]\n",
+        "])\n",
+        "\n",
+        "# Class labels\n",
+        "y = np.array([0, 0, 0, 1, 1, 1])\n",
+        "\n",
+        "# Create K-NN model\n",
+        "knn = KNeighborsClassifier(n_neighbors=3)\n",
+        "\n",
+        "# Train the model\n",
+        "knn.fit(X, y)\n",
+        "\n",
+        "# Test data\n",
+        "test = np.array([[5, 6], [7, 7]])\n",
+        "\n",
+        "# Predict the classes\n",
+        "prediction = knn.predict(test)\n",
+        "\n",
+        "# Display output\n",
+        "print(\"Test Data:\", test)\n",
+        "\n",
+        "for i in range(len(test)):\n",
+        "    if prediction[i] == 0:\n",
+        "        print(\"Data\", test[i], \"belongs to Class 0\")\n",
+        "    else:\n",
+        "        print(\"Data\", test[i], \"belongs to Class 1\")\n",
+        "\n"
+      ]
+    }
+  ]
+}
